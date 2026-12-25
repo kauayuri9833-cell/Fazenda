@@ -1,0 +1,32 @@
+name: Fazer APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrir projeto
+        run: |
+          unzip -q Fazenda.zip -d proj
+          if [ -f index.html ]; then cp index.html proj/app/src/main/assets/; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Compilar
+        working-directory: proj
+        run: |
+          gradle assembleDebug --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk ../Fazenda.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Fazenda do Vale ${{ github.run_number }}
+          files: Fazenda.apk
